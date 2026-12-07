@@ -247,7 +247,7 @@ impl Platform for Desktop {
             }
         }
         // the earlier Python version's files
-        for old in ["yilbasi-agaci.py", "agac.png", "kurek.png", "zil.png", "logo-susu.png", "hediyeler.png", "kureme.png"] {
+        for old in ["yilbasi-agaci.py", "agac.png", "kurek.png", "zil.png", "logo-susu.png", "hediyeler.png", "kureme.png", "kizak.png"] {
             let _ = fs::remove_file(dir.join(old));
         }
         let entry = autostart_file();
