@@ -12,17 +12,17 @@ pub const TREE_Y: f32 = 32.0; // room above for the star's glow
 pub const GROUND_Y: f32 = TREE_Y + 326.0;
 pub const BOX_W: f32 = 240.0;
 pub const BOX_Y: f32 = GROUND_Y + 14.0;
-pub const BOX_H: f32 = 96.0;
+pub const BOX_H: f32 = 108.0;
 // In the box: the year, the time left, and under them the YukaTech logo on a white plate.
 pub const CAPTION_SIZE: f32 = 14.0;
 pub const CLOCK_SIZE: f32 = 17.0;
 // The logo is what is inside the red frame of assets/sign.png, keeping this much of the frame's
 // height (white rows above and below the letters are taken out, so they are not squashed),
 // without the frame: 400 × 88 pixels of the picture, in which the capitals of "Tech" are 59
-// pixels high. It is sized so "Tech" looks one point bigger than the time left: as high as
-// the capitals of the bold font (0.73 of its size) at CLOCK_SIZE + 1.
+// pixels high. It is sized so those capitals are TECH_H pixels high.
 pub const LOGO_KEEP: f32 = 0.6;
-pub const LOGO_H: f32 = 0.73 * (CLOCK_SIZE + 1.0) * 88.0 / 59.0;
+pub const TECH_H: f32 = 18.0;
+pub const LOGO_H: f32 = TECH_H * 88.0 / 59.0;
 pub const LOGO_W: f32 = LOGO_H * 400.0 / 88.0;
 
 // Snow over the whole screen: flakes that reach the bottom (just above the panel) pile up there,
