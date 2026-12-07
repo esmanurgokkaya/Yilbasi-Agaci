@@ -91,7 +91,7 @@ impl Tree {
     ) -> Self {
         let s = window.scale_factor();
         let bell = images::load(images::BELL, BELL_W, BELL_H, s);
-        let logo = images::logo(LOGO_W, LOGO_H, s);
+        let logo = images::load(images::LOGO, LOGO_W, LOGO_H, s);
         // The star, cut out of a bigger copy of the tree.
         let big = images::load(images::TREE, TREE_W * STAR_SCALE, TREE_H * STAR_SCALE, s);
         let (rx, ry, rw, rh) = STAR_RECT;

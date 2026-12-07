@@ -16,11 +16,8 @@ pub const BOX_H: f32 = 108.0;
 // In the box: the year, the time left, and under them the YukaTech logo on a white plate.
 pub const CAPTION_SIZE: f32 = 14.0;
 pub const CLOCK_SIZE: f32 = 17.0;
-// The logo is what is inside the red frame of assets/sign.png, keeping this much of the frame's
-// height (white rows above and below the letters are taken out, so they are not squashed),
-// without the frame: 400 × 88 pixels of the picture, in which the capitals of "Tech" are 59
-// pixels high. It is sized so those capitals are TECH_H pixels high.
-pub const LOGO_KEEP: f32 = 0.6;
+// The logo (assets/logo.png) is 400 × 88 pixels, in which the capitals of "Tech" are 59 pixels
+// high. It is sized so those capitals are TECH_H pixels high.
 pub const TECH_H: f32 = 18.0;
 pub const LOGO_H: f32 = TECH_H * 88.0 / 59.0;
 pub const LOGO_W: f32 = LOGO_H * 400.0 / 88.0;

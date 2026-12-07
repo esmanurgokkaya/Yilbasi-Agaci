@@ -67,8 +67,8 @@ src/
   tree.rs          ağaç penceresi: ağaç, ışıklar, yıldız, hediyeler, zil, geri sayım ve logo, sürükleme
   snow.rs          kar penceresi: yağan ve biriken kar, kar küreme aracı
   dialog.rs        Dene / Kur / Kaldır penceresi ve kısa mesajlar
-  images.rs        gömülü görseller; sallanan görsellerin açı açı hazırlanması, yıldızın ve
-                   logonun görsellerden kesilmesi
+  images.rs        gömülü görseller; sallanan görsellerin açı açı hazırlanması, yıldızın ağaç
+                   görselinden kesilmesi
   draw.rs          küçük çizim yardımcıları
   layout.rs        bütün ölçüler ve sabitler
   platform/
@@ -76,9 +76,9 @@ src/
     linux.rs       X11: pencereyi masaüstüne indirme, tıklama geçirme, imleç, kurulum
     windows.rs     Win32: aynısı
     macos.rs       Cocoa: aynısı
-assets/            görseller (bell.png ve sign.png: tools/make_images.py üretir; logo, sign.png'deki
-                   tabelanın kırmızı çerçevesinin içinden kesilir; source/: ağaç görselinin
-                   özgün hâli, pakete girmez)
+assets/            görseller (bell.png ve sign.png: tools/make_images.py üretir; logo.png,
+                   sign.png'deki tabelanın kırmızı çerçevesinin içinden kesildi, program
+                   sign.png'yi kullanmaz; source/: ağaç görselinin özgün hâli, pakete girmez)
 fonts/             DejaVu Sans (her sistemde aynı görünsün diye gömülü)
 packaging/         her sistemin başlatıcısı, Info.plist ve BENIOKU.txt dosyaları
 patches/xattr/     GPUI'nin bir bağımlılığına tek satırlık Linux düzeltmesi
