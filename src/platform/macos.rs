@@ -17,7 +17,9 @@ use std::process::Command;
 unsafe extern "C" {
     fn CGWindowLevelForKey(key: i32) -> i32;
 }
-const DESKTOP_WINDOW_LEVEL_KEY: i32 = 2;
+// kCGDesktopIconWindowLevelKey: Finder's desktop icons. Below them, Finder's full-screen icon
+// window would take the clicks meant for the countdown box and draw a selection box.
+const DESKTOP_ICON_WINDOW_LEVEL_KEY: i32 = 18;
 // NSWindowCollectionBehavior: CanJoinAllSpaces | Stationary | IgnoresCycle
 const COLLECTION_BEHAVIOR: u64 = 1 | 16 | 64;
 const LABEL: &str = "com.yilbasiagaci.tree";
@@ -91,11 +93,11 @@ impl Platform for Desktop {
         }
     }
 
-    /// Just above the desktop picture, below every app window, on every Space, out of
+    /// Just above the desktop icons, below every app window, on every Space, out of
     /// Cmd+Tab and Mission Control; clicks go through to the desktop.
     fn prepare(&self, w: &NsWindow, _clickable: Option<Area>, _scale: f32) {
         unsafe {
-            let level = CGWindowLevelForKey(DESKTOP_WINDOW_LEVEL_KEY) + 1;
+            let level = CGWindowLevelForKey(DESKTOP_ICON_WINDOW_LEVEL_KEY) + 1;
             let _: () = msg_send![w.win, setLevel: level as i64];
             let _: () = msg_send![w.win, setCollectionBehavior: COLLECTION_BEHAVIOR];
             let _: () = msg_send![w.win, setHasShadow: NO];

@@ -242,9 +242,16 @@ impl Tree {
         self.last_mouse = Some((mx, my, now));
         let near = mx > -60.0 && mx < W + 60.0 && my > -60.0 && my < H + 60.0;
         self.next_mouse_read = if near { now } else { now + 0.2 };
-        // Only the countdown box takes clicks, and only while the pointer is on it.
+        // Only the countdown box takes clicks, and only while the pointer is on it. On macOS
+        // the whole window does, so a click that lands on the box as the pointer gets there
+        // is not lost between two reads; dragging still starts only on the box.
+        let takes_clicks = if cfg!(target_os = "macos") {
+            (0.0..W).contains(&mx) && (0.0..H).contains(&my)
+        } else {
+            on_box(mx, my)
+        };
         if let Some(native) = &self.native {
-            self.desktop.set_click_through(native, self.grab_x.is_none() && !on_box(mx, my));
+            self.desktop.set_click_through(native, self.grab_x.is_none() && !takes_clicks);
         }
         self.bell_at = on_crown(mx, my).then_some((mx, my));
         if self.bell_at.is_none() {
