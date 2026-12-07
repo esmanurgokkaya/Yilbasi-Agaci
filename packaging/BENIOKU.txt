@@ -1,0 +1,8 @@
+YILBAŞI AĞACI
+
+Kendi bilgisayarınıza uyan klasörü açın:
+  Windows -> Windows klasörü
+  Mac     -> Mac klasörü
+  Linux   -> Linux klasörü
+
+Her klasörde kısa bir BENIOKU.txt var. Hiçbirinde ek kurulum gerekmez. Üçü de aynı programdır (GPUI ile yazıldı).

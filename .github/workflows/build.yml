@@ -1,0 +1,84 @@
+# Builds Windows, macOS and Linux on their own runners (GPUI compiles its shaders with each
+# system's own tools) and puts them together as YilbasiAgaci.zip and one zip per system.
+# Runs on every push to main, and by hand from the Actions tab.
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  linux:
+    # 22.04, so the program runs on Ubuntu 22.04 and newer
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: GPUI build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config clang cmake \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev libxcb1-dev \
+            libx11-xcb-dev libx11-dev libfontconfig-dev libfreetype-dev libssl-dev libzstd-dev \
+            libasound2-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      - name: Package
+        run: |
+          mkdir -p dist/Linux
+          cp target/release/yilbasi-agaci "packaging/linux/Yilbasi Agaci.desktop" packaging/linux/BENIOKU.txt dist/Linux/
+          chmod +x dist/Linux/yilbasi-agaci "dist/Linux/Yilbasi Agaci.desktop"
+          cd dist && zip -qry ../Linux.zip Linux
+      # zipped here: artifacts do not keep the executable bit
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: Linux.zip }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Find fxc.exe (GPUI compiles its shaders with it)
+        shell: pwsh
+        run: |
+          $fxc = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter fxc.exe |
+                 Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName | Select-Object -Last 1
+          "GPUI_FXC_PATH=$($fxc.FullName)" | Out-File $env:GITHUB_ENV -Append
+      - run: cargo build --release --locked
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist/Windows | Out-Null
+          Copy-Item target/release/yilbasi-agaci.exe dist/Windows/YilbasiAgaci.exe
+          Copy-Item packaging/windows/BENIOKU.txt dist/Windows/
+          Compress-Archive -Path dist/Windows -DestinationPath Windows.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: Windows.zip }
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "aarch64-apple-darwin,x86_64-apple-darwin" }
+      - uses: Swatinem/rust-cache@v2
+      - run: ./build-macos.sh
+      - run: cd dist && ditto -c -k --keepParent Mac ../Mac.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: macos, path: Mac.zip }
+
+  package:
+    needs: [linux, windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: parts }
+      - run: |
+          mkdir -p dist
+          for z in parts/*/*.zip; do unzip -q "$z" -d dist; done
+          ./package.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: YilbasiAgaci, path: release/*.zip }

@@ -1,0 +1,13 @@
+YILBAŞI AĞACI - MAC
+
+1. "Yilbasi Agaci" uygulamasına çift tıklayın. Açılan pencereden seçin:
+     Dene   : kurmadan 15 saniyelik deneme
+     Kur    : ağaç masaüstünde durur, 8 Ocak 18:00'e kadar her açılışta başlar, sonra kendini kaldırır
+     Kaldır : tamamen kaldırır
+
+İlk açılışta "açılamıyor / geliştirici doğrulanamadı" uyarısı çıkarsa:
+     Sistem Ayarları -> Gizlilik ve Güvenlik -> en altta "Yine de Aç".
+     (Eski macOS'ta: uygulamaya sağ tık -> Aç.)
+
+Kurulumdan sonra "Arka plan öğesi eklendi" bildirimi gelebilir, bu normaldir.
+Ek bir şey kurmak gerekmez.

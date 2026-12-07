@@ -1,0 +1,15 @@
+YILBASI AGACI - WINDOWS
+=======================
+
+YilbasiAgaci.exe dosyasina cift tiklayin. Acilan pencereden secin:
+  Dene   : kurmadan 15 saniyelik deneme
+  Kur    : agac masaustunde durur, 8 Ocak 18:00'e kadar her acilista baslar,
+           sonra kendini kaldirir (1 Ocak'tan sonra "Mutlu Yillar!" yazar)
+  Kaldir : agaci kapatir ve tamamen kaldirir
+
+Agaci yana kaydirmak icin altindaki geri sayim kutusundan tutup surukleyin.
+
+"Windows bilgisayarinizi korudu" uyarisi cikarsa:
+  "Ek bilgi" -> "Yine de calistir".
+
+Ek bir sey kurmak gerekmez.

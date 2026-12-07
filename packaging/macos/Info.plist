@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>yilbasi-agaci</string>
+    <key>CFBundleIdentifier</key><string>com.yilbasiagaci.app</string>
+    <key>CFBundleName</key><string>Yılbaşı Ağacı</string>
+    <key>CFBundleDisplayName</key><string>Yılbaşı Ağacı</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>2.0</string>
+    <key>CFBundleVersion</key><string>2</string>
+    <key>LSMinimumSystemVersion</key><string>10.15.7</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <!-- no Dock icon, not in Cmd+Tab -->
+    <key>LSUIElement</key><true/>
+</dict>
+</plist>

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Yılbaşı Ağacı
+Comment=Dene, kur veya kaldır
+Icon=applications-games
+Exec=sh -c "exec \\"\\$(dirname \\"\\$0\\")/yilbasi-agaci\\"" %k
+Terminal=false

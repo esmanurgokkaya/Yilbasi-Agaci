@@ -1,0 +1,15 @@
+# Build environment: builds the Linux version, and type-checks the Windows code (MinGW).
+# Ubuntu 22.04, so the Linux binary needs only glibc 2.35 and runs on 22.04 and newer.
+FROM ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl git build-essential pkg-config clang cmake \
+      libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev \
+      libxcb1-dev libx11-xcb-dev libx11-dev libfontconfig-dev libfreetype-dev \
+      libssl-dev libzstd-dev libasound2-dev \
+      gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 \
+    && rm -rf /var/lib/apt/lists/*
+ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo PATH=/opt/cargo/bin:$PATH
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable \
+    && rustup target add x86_64-pc-windows-gnu \
+    && chmod -R a+rwX /opt/rustup /opt/cargo

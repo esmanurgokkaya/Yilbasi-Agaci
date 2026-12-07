@@ -1,0 +1,16 @@
+YILBAŞI AĞACI - LINUX
+
+1. "Yilbasi Agaci.desktop" dosyasına sağ tıklayın ve "Başlatmaya İzin Ver" deyin (sadece ilk seferde).
+2. Çift tıklayın. Açılan pencereden seçin:
+     Dene   : kurmadan 15 saniyelik deneme
+     Kur    : ağaç masaüstünde durur, 8 Ocak 18:00'e kadar her açılışta başlar, sonra kendini kaldırır
+     Kaldır : tamamen kaldırır
+
+Terminalden de olur:
+     ./yilbasi-agaci              (seçim penceresi)
+     ./yilbasi-agaci --test       (deneme)
+     ./yilbasi-agaci --install    (sormadan kurar)
+     ./yilbasi-agaci --uninstall
+
+Ubuntu 22.04 ve sonrası, Mint, Fedora gibi masaüstü sürümlerinde ek bir şey kurmak gerekmez.
+Wayland oturumlarında XWayland üzerinden çalışır.
