@@ -10,6 +10,10 @@ use windows_sys::Win32::Foundation::{
     BOOL, CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, HWND, LPARAM, LRESULT, POINT,
     RECT, TRUE, WAIT_ABANDONED, WAIT_OBJECT_0, WPARAM,
 };
+use windows_sys::Win32::Graphics::Dwm::{
+    DWMNCRP_DISABLED, DWMWA_BORDER_COLOR, DWMWA_NCRENDERING_POLICY, DWMWA_WINDOW_CORNER_PREFERENCE,
+    DWMWCP_DONOTROUND, DwmSetWindowAttribute,
+};
 use windows_sys::Win32::Graphics::Gdi::{EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO};
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
@@ -21,10 +25,11 @@ use windows_sys::Win32::System::Threading::{
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
 use windows_sys::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GWL_EXSTYLE, GetCursorPos, GetSystemMetrics, GetWindowLongPtrW, HWND_BOTTOM, LWA_ALPHA,
-    MA_NOACTIVATE, SM_CXSCREEN, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
+    GWL_EXSTYLE, GWL_STYLE, GetCursorPos, GetSystemMetrics, GetWindowLongPtrW, HWND_BOTTOM, LWA_ALPHA,
+    MA_NOACTIVATE, SM_CXSCREEN, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
     SetLayeredWindowAttributes, SetWindowLongPtrW, SetWindowPos, WINDOWPOS, WM_MOUSEACTIVATE,
-    WM_WINDOWPOSCHANGING, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
+    WM_NCCALCSIZE, WM_WINDOWPOSCHANGING, WS_BORDER, WS_DLGFRAME, WS_EX_CLIENTEDGE,
+    WS_EX_DLGMODALFRAME, WS_EX_LAYERED, WS_EX_STATICEDGE, WS_EX_WINDOWEDGE, WS_POPUP, WS_THICKFRAME, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
 };
 use winreg::RegKey;
 use winreg::enums::{HKEY_CURRENT_USER, KEY_SET_VALUE};
@@ -32,6 +37,7 @@ use winreg::enums::{HKEY_CURRENT_USER, KEY_SET_VALUE};
 const APP: &str = "YilbasiAgaci";
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const SETTINGS_KEY: &str = r"Software\YilbasiAgaci";
+const DWMWA_COLOR_NONE: u32 = 0xFFFF_FFFE;
 const MONITORINFOF_PRIMARY: u32 = 1;
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
@@ -52,6 +58,27 @@ fn set_ex_style(hwnd: HWND, f: impl FnOnce(u32) -> u32) {
     unsafe {
         let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
         SetWindowLongPtrW(hwnd, GWL_EXSTYLE, f(ex) as isize);
+    }
+}
+
+/// GPUI leaves the pop-up window with the caption Windows adds by default, and Windows 11 draws
+/// a border and rounded corners of its own: all of it would show as a box around the tree.
+fn remove_frame(hwnd: HWND) {
+    set_ex_style(hwnd, |ex| {
+        ex & !(WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE | WS_EX_DLGMODALFRAME)
+    });
+    unsafe {
+        let style = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32;
+        let style = style & !(WS_BORDER | WS_DLGFRAME | WS_THICKFRAME) | WS_POPUP;
+        SetWindowLongPtrW(hwnd, GWL_STYLE, style as isize);
+        // Windows 10 does not know the last two and just returns an error.
+        for (attribute, value) in [
+            (DWMWA_NCRENDERING_POLICY, DWMNCRP_DISABLED as u32),
+            (DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DONOTROUND as u32),
+            (DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE),
+        ] {
+            DwmSetWindowAttribute(hwnd, attribute as _, (&raw const value).cast(), 4);
+        }
     }
 }
 
@@ -76,10 +103,12 @@ impl Platform for Desktop {
     fn prepare(&self, w: &Win32Window, _clickable: Option<Area>, _scale: f32) {
         // WS_EX_TRANSPARENT on a layered window: every click goes through to the desktop.
         set_ex_style(w.hwnd, |ex| ex | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TRANSPARENT);
+        remove_frame(w.hwnd);
         unsafe {
             SetLayeredWindowAttributes(w.hwnd, 0, 255, LWA_ALPHA);
             SetWindowSubclass(w.hwnd, Some(stay_at_bottom), 1, 0);
-            SetWindowPos(w.hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED;
+            SetWindowPos(w.hwnd, HWND_BOTTOM, 0, 0, 0, 0, flags);
         }
         w.click_through.set(true);
     }
@@ -251,6 +280,9 @@ unsafe extern "system" fn stay_at_bottom(
     _id: usize,
     _data: usize,
 ) -> LRESULT {
+    if msg == WM_NCCALCSIZE {
+        return 0; // the whole window is client area: nothing left for a frame
+    }
     if msg == WM_WINDOWPOSCHANGING {
         let wp = unsafe { &mut *(lparam as *mut WINDOWPOS) };
         wp.hwndInsertAfter = HWND_BOTTOM;
