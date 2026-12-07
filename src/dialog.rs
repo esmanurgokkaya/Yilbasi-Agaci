@@ -25,6 +25,12 @@ fn window_options(cx: &App, w: f32, h: f32) -> WindowOptions {
     }
 }
 
+/// On X11 GPUI writes the title given at creation only as WM_NAME (Latin-1), so a Turkish
+/// title shows garbled; setting it again also writes _NET_WM_NAME in UTF-8.
+fn set_title(window: &mut Window) {
+    window.set_window_title(TITLE);
+}
+
 fn button(
     id: &'static str,
     primary: bool,
@@ -102,7 +108,10 @@ impl Render for Question {
 }
 
 pub fn ask(cx: &mut App) {
-    let _ = cx.open_window(window_options(cx, 540.0, 270.0), |_, cx| cx.new(|_| Question));
+    let _ = cx.open_window(window_options(cx, 540.0, 270.0), |window, cx| {
+        set_title(window);
+        cx.new(|_| Question)
+    });
     cx.activate(true);
 }
 
@@ -127,6 +136,9 @@ impl Render for Message {
 /// Shows a message; the program ends when it is closed.
 pub fn message(cx: &mut App, text: &str) {
     let text: SharedString = text.to_string().into();
-    let _ = cx.open_window(window_options(cx, 440.0, 150.0), move |_, cx| cx.new(|_| Message(text)));
+    let _ = cx.open_window(window_options(cx, 440.0, 150.0), move |window, cx| {
+        set_title(window);
+        cx.new(|_| Message(text))
+    });
     cx.activate(true);
 }
