@@ -1,7 +1,7 @@
 //! Layout in logical pixels.
 
 // Tree window: bottom of the screen, CORNER pixels from the edges. From the top: the tree with
-// the presents under it, the YukaTech logo, the countdown box.
+// the presents under it, the countdown box with the YukaTech logo in it.
 pub const W: f32 = 260.0;
 pub const H: f32 = BOX_Y + BOX_H + 4.0;
 pub const CORNER: f32 = 6.0;
@@ -10,19 +10,20 @@ pub const TREE_H: f32 = 329.0;
 pub const TREE_X: f32 = (W - TREE_W) / 2.0;
 pub const TREE_Y: f32 = 32.0; // room above for the star's glow
 pub const GROUND_Y: f32 = TREE_Y + 326.0;
-// The logo is as wide as the snow under the tree and joins it, covering the lower half of
-// the snow pile.
-pub const LOGO_W: f32 = TREE_W + 20.0;
+pub const BOX_W: f32 = 240.0;
+pub const BOX_Y: f32 = GROUND_Y + 14.0;
+pub const BOX_H: f32 = 96.0;
+// In the box: the year, the time left, and under them the YukaTech logo on a white plate.
+pub const CAPTION_SIZE: f32 = 14.0;
+pub const CLOCK_SIZE: f32 = 17.0;
 // The logo is what is inside the red frame of assets/sign.png, keeping this much of the frame's
 // height (white rows above and below the letters are taken out, so they are not squashed),
-// without the frame: 400 × 88 pixels of the picture.
+// without the frame: 400 × 88 pixels of the picture, in which the capitals of "Tech" are 59
+// pixels high. It is sized so "Tech" looks one point bigger than the time left: as high as
+// the capitals of the bold font (0.73 of its size) at CLOCK_SIZE + 1.
 pub const LOGO_KEEP: f32 = 0.6;
-pub const LOGO_H: f32 = LOGO_W * 88.0 / 400.0;
-pub const LOGO_X: f32 = (W - LOGO_W) / 2.0;
-pub const LOGO_Y: f32 = GROUND_Y + 2.0;
-pub const BOX_W: f32 = 240.0;
-pub const BOX_Y: f32 = LOGO_Y + LOGO_H + 4.0;
-pub const BOX_H: f32 = 78.0;
+pub const LOGO_H: f32 = 0.73 * (CLOCK_SIZE + 1.0) * 88.0 / 59.0;
+pub const LOGO_W: f32 = LOGO_H * 400.0 / 88.0;
 
 // Snow over the whole screen: flakes that reach the bottom (just above the panel) pile up there,
 // and Santa keeps driving his snowplough across, bouncing along happily, pushing the pile away.

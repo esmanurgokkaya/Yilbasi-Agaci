@@ -414,14 +414,6 @@ impl Render for Tree {
                 for d in &drops {
                     circle(window, ox + d[0], oy + d[1], d[4], color(1.0, 1.0, 1.0, 235.0 / 255.0));
                 }
-                // The YukaTech logo under the tree, above the countdown.
-                let _ = window.paint_image(
-                    Bounds::new(at(LOGO_X, LOGO_Y), size(px(LOGO_W), px(LOGO_H))),
-                    Default::default(),
-                    logo,
-                    0,
-                    false,
-                );
             },
         )
         .absolute()
@@ -460,7 +452,7 @@ impl Render for Tree {
             .left(px((W - BOX_W) / 2.0))
             .top(px(BOX_Y))
             .w(px(BOX_W))
-            .h(px(74.0))
+            .h(px(BOX_H))
             .rounded(px(14.0))
             .bg(hex(0x7A0E1E, 205.0 / 255.0))
             .border_1()
@@ -468,17 +460,36 @@ impl Render for Tree {
             .flex()
             .flex_col()
             .items_center()
-            .pt(px(10.0))
+            .pt(px(8.0))
             .gap(px(2.0))
             .cursor(CursorStyle::ResizeLeftRight)
-            .child(div().text_size(px(14.0)).text_color(hex(GOLD, 1.0)).child(self.caption.clone()))
+            .child(div().text_size(px(CAPTION_SIZE)).text_color(hex(GOLD, 1.0)).child(self.caption.clone()))
             .child(
                 div()
                     .whitespace_nowrap()
-                    .text_size(px(17.0))
+                    .text_size(px(CLOCK_SIZE))
                     .font_weight(FontWeight::BOLD)
                     .text_color(hex(0xFFFFFF, 1.0))
                     .child(self.clock.clone()),
+            )
+            .child(
+                // the YukaTech logo on a white plate
+                div()
+                    .mt(px(4.0))
+                    .px(px(6.0))
+                    .py(px(3.0))
+                    .rounded(px(5.0))
+                    .bg(hex(0xFFFFFF, 1.0))
+                    .child(
+                        canvas(
+                            |_, _, _| (),
+                            move |b, _, window, _| {
+                                let _ = window.paint_image(b, Default::default(), logo, 0, false);
+                            },
+                        )
+                        .w(px(LOGO_W))
+                        .h(px(LOGO_H)),
+                    ),
             )
             .on_mouse_down(
                 MouseButton::Left,
