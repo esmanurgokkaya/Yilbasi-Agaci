@@ -1,16 +1,26 @@
-//! Layout in logical pixels, the same numbers as the earlier Windows, Mac and Linux versions.
+//! Layout in logical pixels.
 
-// Tree window: bottom of the screen, CORNER pixels from the edges.
+// Tree window: bottom of the screen, CORNER pixels from the edges. From the top: the tree with
+// the presents under it, the YukaTech logo, the countdown box.
 pub const W: f32 = 260.0;
-pub const H: f32 = 440.0;
+pub const H: f32 = BOX_Y + BOX_H + 4.0;
 pub const CORNER: f32 = 6.0;
 pub const TREE_W: f32 = 200.0;
 pub const TREE_H: f32 = 329.0;
 pub const TREE_X: f32 = (W - TREE_W) / 2.0;
-pub const TREE_Y: f32 = 12.0;
-pub const GROUND_Y: f32 = 338.0;
+pub const TREE_Y: f32 = 32.0; // room above for the star's glow
+pub const GROUND_Y: f32 = TREE_Y + 326.0;
+// The logo is as wide as the snow under the tree and joins it, covering the lower half of
+// the snow pile.
+pub const LOGO_W: f32 = TREE_W + 20.0;
+// The red frame of assets/sign.png is about 430 × 135; the logo keeps this much of its height,
+// taking out white rows above and below the letters, so they are not squashed.
+pub const LOGO_KEEP: f32 = 0.6;
+pub const LOGO_H: f32 = LOGO_W * 0.315 * LOGO_KEEP;
+pub const LOGO_X: f32 = (W - LOGO_W) / 2.0;
+pub const LOGO_Y: f32 = GROUND_Y + 2.0;
 pub const BOX_W: f32 = 240.0;
-pub const BOX_Y: f32 = 352.0;
+pub const BOX_Y: f32 = LOGO_Y + LOGO_H + 4.0;
 pub const BOX_H: f32 = 78.0;
 
 // Snow over the whole screen: flakes that reach the bottom (just above the panel) pile up there,
@@ -41,17 +51,17 @@ pub const CROWN_HALF: f32 = TREE_W / 2.0 - 5.0;
 pub const BELL_W: f32 = 44.0;
 pub const BELL_H: f32 = 50.0;
 pub const BELL_TIP: (f32, f32) = (22.0, 1.0);
-// YukaTech sign hanging on the tree like an ornament (hook point in tree pixels).
-pub const SIGN_W: f32 = 120.0;
-pub const SIGN_H: f32 = 66.0;
-pub const SIGN_TIP: (f32, f32) = (60.0, 1.0);
-pub const SIGN_X: f32 = 100.0;
-pub const SIGN_Y: f32 = 176.0;
+// The star on top of the tree is drawn again, bigger, with a pulsing glow behind it
+// (rectangle and centre in tree pixels).
+pub const STAR_RECT: (f32, f32, f32, f32) = (78.0, 0.0, 46.0, 37.0);
+pub const STAR_CENTER: (f32, f32) = (101.0, 19.0);
+pub const STAR_SCALE: f32 = 1.45;
+pub const STAR_GLOW_PERIOD: f64 = 1.6; // seconds for one pulse
 // Presents on the snow under the tree.
 pub const GIFTS_W: f32 = 221.0;
 pub const GIFTS_H: f32 = 83.0;
 pub const GIFTS_X: f32 = 20.0;
-pub const GIFTS_Y: f32 = 266.0;
+pub const GIFTS_Y: f32 = TREE_Y + 254.0;
 
 pub const GOLD: u32 = 0xFFD54A;
 

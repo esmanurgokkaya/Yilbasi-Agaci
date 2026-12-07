@@ -1,12 +1,12 @@
-//! The tree window: the tree swaying in the wind with its blinking lights and the YukaTech sign,
-//! presents, a little snow, the bell under the pointer, and the countdown box, which is also
-//! the handle to drag the tree along the bottom of the screen.
+//! The tree window: the tree swaying in the wind with its blinking lights and glowing star,
+//! presents, a little snow, the YukaTech logo under it, the bell under the pointer, and the
+//! countdown box, which is also the handle to drag the tree along the bottom of the screen.
 
 use crate::draw::{circle, color, ellipse, hex};
 use crate::images::{self, Swinging};
 use crate::layout::*;
 use crate::platform::{self, Area, Desktop, NativeWindow, Platform, SavedPlace};
-use chrono::{Datelike, Local, NaiveDateTime};
+use chrono::{Local, NaiveDateTime};
 use gpui::{
     Bounds, ContentMask, Context, CursorStyle, FontWeight, InteractiveElement, IntoElement,
     MouseButton, MouseDownEvent, ParentElement, Render, RenderImage, SharedString, Styled, Task,
@@ -23,6 +23,7 @@ pub struct Tree {
     desktop: Rc<Desktop>,
     native: Option<NativeWindow>,
     title: String,
+    year: i32, // the year counted down to
     target: NaiveDateTime,
     end: NaiveDateTime,
     installed: bool, // remembers its place and removes itself at the end (not in the trial)
@@ -33,7 +34,8 @@ pub struct Tree {
     tree: Arc<RenderImage>,
     gifts: Arc<RenderImage>,
     bell: Rc<Swinging>,
-    sign: Rc<Swinging>,
+    star: Arc<RenderImage>,
+    logo: Arc<RenderImage>,
     lights: Rc<Vec<(f32, f32, f64)>>, // x, y, phase
 
     rnd: Rnd,
@@ -79,6 +81,7 @@ impl Tree {
     pub fn new(
         desktop: Rc<Desktop>,
         title: String,
+        year: i32,
         target: NaiveDateTime,
         end: NaiveDateTime,
         installed: bool,
@@ -88,7 +91,12 @@ impl Tree {
     ) -> Self {
         let s = window.scale_factor();
         let bell = images::load(images::BELL, BELL_W, BELL_H, s);
-        let sign = images::load(images::SIGN, SIGN_W, SIGN_H, s);
+        let logo = images::logo(LOGO_W, LOGO_H, s);
+        // The star, cut out of a bigger copy of the tree.
+        let big = images::load(images::TREE, TREE_W * STAR_SCALE, TREE_H * STAR_SCALE, s);
+        let (rx, ry, rw, rh) = STAR_RECT;
+        let k = STAR_SCALE;
+        let star = images::crop(&big, rx * k, ry * k, rw * k, rh * k, s);
         let lights = LIGHTS
             .chunks_exact(2)
             .enumerate()
@@ -112,6 +120,7 @@ impl Tree {
             desktop,
             native: None,
             title,
+            year,
             target,
             end,
             installed,
@@ -122,8 +131,8 @@ impl Tree {
             gifts: images::single(images::load(images::GIFTS, GIFTS_W, GIFTS_H, s)),
             // the bell swings up to 12° + 3° per degree of shake (at most 8): ±36°
             bell: Rc::new(Swinging::new(&bell, BELL_TIP, (108.0, 70.0), (54.0, 15.0), 36.0, 1.5, s)),
-            // the sign swings 2.5° + 0.5° per degree of shake: ±6.5°
-            sign: Rc::new(Swinging::new(&sign, SIGN_TIP, (136.0, 76.0), (68.0, 2.0), 6.5, 0.25, s)),
+            star: images::single(star),
+            logo: images::single(logo),
             lights: Rc::new(lights),
             rnd,
             flakes,
@@ -277,9 +286,9 @@ impl Tree {
         self.last_second = second;
         let left = (self.target - now).num_seconds();
         if left > 0 {
-            self.caption = format!("{} yılına kalan", self.target.year()).into();
+            self.caption = format!("{} Yılına", self.year).into();
             self.clock = format!(
-                "{} gün {:02}:{:02}:{:02}",
+                "{} Gün {:02}:{:02}:{:02} Kaldı",
                 left / 86400,
                 left % 86400 / 3600,
                 left % 3600 / 60,
@@ -287,7 +296,7 @@ impl Tree {
             )
             .into();
         } else {
-            self.caption = self.target.year().to_string().into();
+            self.caption = self.year.to_string().into();
             self.clock = "Mutlu Yıllar!".into();
             if now >= self.end {
                 if self.installed {
@@ -315,7 +324,8 @@ impl Render for Tree {
         let shake = self.shake as f64;
         let tree = self.tree.clone();
         let gifts = self.gifts.clone();
-        let sign = self.sign.clone();
+        let star = self.star.clone();
+        let logo = self.logo.clone();
         let lights = self.lights.clone();
         let flakes = self.flakes.clone();
         let drops = self.drops.clone();
@@ -373,17 +383,25 @@ impl Render for Tree {
                         circle(window, ox + lx, oy + ly, 2.2, color(1.0, 0.98, 0.85, on));
                     }
                 }
-                // The YukaTech sign hangs on a branch, in front of the lights.
-                let sy = TREE_Y + SIGN_Y;
-                let sx = TREE_X + SIGN_X + shift(sy);
-                let sign_angle = 2.5 * (t * 2.0 * PI / 2.6).sin() + 0.5 * shake * (t * 2.0 * PI / 0.45 + 1.0).sin();
+                // The star on top, bigger than in the picture, glowing in slow pulses.
+                let (cx, cy) = STAR_CENTER;
+                let sy = TREE_Y + cy;
+                let sx = TREE_X + cx + shift(sy);
+                let pulse = (0.5 + 0.5 * (t * 2.0 * PI / STAR_GLOW_PERIOD).sin()) as f32;
+                for (r, a) in [(44.0, 0.07), (32.0, 0.11), (22.0, 0.18), (14.0, 0.28)] {
+                    let r = r * (0.85 + 0.25 * pulse);
+                    circle(window, ox + sx, oy + sy, r, color(1.0, 0.85, 0.35, a * (0.55 + 0.45 * pulse)));
+                }
+                let (rx, ry, rw, rh) = STAR_RECT;
+                let k = STAR_SCALE;
                 let _ = window.paint_image(
-                    Bounds::new(at(sx - sign.tip.0, sy - sign.tip.1), size(px(sign.w), px(sign.h))),
+                    Bounds::new(at(sx - (cx - rx) * k, sy - (cy - ry) * k), size(px(rw * k), px(rh * k))),
                     Default::default(),
-                    sign.image.clone(),
-                    sign.frame(sign_angle as f32),
+                    star,
+                    0,
                     false,
                 );
+                circle(window, ox + sx, oy + sy, 5.0, color(1.0, 1.0, 0.9, 0.3 + 0.4 * pulse));
 
                 // Presents on the snow, in front of the tree
                 let _ = window.paint_image(
@@ -396,6 +414,14 @@ impl Render for Tree {
                 for d in &drops {
                     circle(window, ox + d[0], oy + d[1], d[4], color(1.0, 1.0, 1.0, 235.0 / 255.0));
                 }
+                // The YukaTech logo under the tree, above the countdown.
+                let _ = window.paint_image(
+                    Bounds::new(at(LOGO_X, LOGO_Y), size(px(LOGO_W), px(LOGO_H))),
+                    Default::default(),
+                    logo,
+                    0,
+                    false,
+                );
             },
         )
         .absolute()
@@ -445,10 +471,11 @@ impl Render for Tree {
             .pt(px(10.0))
             .gap(px(2.0))
             .cursor(CursorStyle::ResizeLeftRight)
-            .child(div().text_size(px(13.0)).text_color(hex(GOLD, 1.0)).child(self.caption.clone()))
+            .child(div().text_size(px(14.0)).text_color(hex(GOLD, 1.0)).child(self.caption.clone()))
             .child(
                 div()
-                    .text_size(px(21.0))
+                    .whitespace_nowrap()
+                    .text_size(px(17.0))
                     .font_weight(FontWeight::BOLD)
                     .text_color(hex(0xFFFFFF, 1.0))
                     .child(self.clock.clone()),
