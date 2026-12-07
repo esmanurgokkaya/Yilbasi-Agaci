@@ -13,10 +13,11 @@ pub const GROUND_Y: f32 = TREE_Y + 326.0;
 // The logo is as wide as the snow under the tree and joins it, covering the lower half of
 // the snow pile.
 pub const LOGO_W: f32 = TREE_W + 20.0;
-// The red frame of assets/sign.png is about 430 × 135; the logo keeps this much of its height,
-// taking out white rows above and below the letters, so they are not squashed.
+// The logo is what is inside the red frame of assets/sign.png, keeping this much of the frame's
+// height (white rows above and below the letters are taken out, so they are not squashed),
+// without the frame: 400 × 88 pixels of the picture.
 pub const LOGO_KEEP: f32 = 0.6;
-pub const LOGO_H: f32 = LOGO_W * 0.315 * LOGO_KEEP;
+pub const LOGO_H: f32 = LOGO_W * 88.0 / 400.0;
 pub const LOGO_X: f32 = (W - LOGO_W) / 2.0;
 pub const LOGO_Y: f32 = GROUND_Y + 2.0;
 pub const BOX_W: f32 = 240.0;

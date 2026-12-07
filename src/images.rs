@@ -130,8 +130,41 @@ pub fn logo(w: f32, h: f32, scale: f32) -> RgbaImage {
             cut.put_pixel(x, y, image::Rgba([0, 0, 0, 0]));
         }
     }
-    let cut = remove_white(&trim_rows(&cut, crate::layout::LOGO_KEEP));
+    let cut = strip_frame(&remove_white(&trim_rows(&cut, crate::layout::LOGO_KEEP)));
     resize(&cut, w, h, scale)
+}
+
+/// The thin red frame taken off (its lines and rounded corners), then cut down to what is left.
+fn strip_frame(img: &RgbaImage) -> RgbaImage {
+    let (w, h) = img.dimensions();
+    let run = |pts: &mut dyn Iterator<Item = (u32, u32)>| {
+        pts.take_while(|&(x, y)| is_red(img.get_pixel(x, y))).count() as u32
+    };
+    let cols = [w * 45 / 100, w / 2, w * 55 / 100];
+    let t = cols.iter().map(|&x| run(&mut (0..h).map(|y| (x, y)))).min().unwrap_or(0);
+    let b = cols.iter().map(|&x| run(&mut (0..h).rev().map(|y| (x, y)))).min().unwrap_or(0);
+    let s = run(&mut (0..w).map(|x| (x, h / 2)));
+    let e = run(&mut (0..w).rev().map(|x| (x, h / 2)));
+    let r = w * 4 / 100; // the rounded corners hold nothing but the frame
+    let mut out = img.clone();
+    for y in 0..h {
+        for x in 0..w {
+            let edge = y < t + 1 || y + b + 1 >= h || x < s + 1 || x + e + 1 >= w;
+            let corner = (x < r || x + r >= w) && (y < r || y + r >= h) && is_red(img.get_pixel(x, y));
+            if edge || corner {
+                out.put_pixel(x, y, image::Rgba([0, 0, 0, 0]));
+            }
+        }
+    }
+    let solid = |x: u32, y: u32| out.get_pixel(x, y)[3] > 24;
+    let x0 = (0..w).find(|&x| (0..h).any(|y| solid(x, y))).unwrap_or(0);
+    let x1 = (0..w).rev().find(|&x| (0..h).any(|y| solid(x, y))).unwrap_or(w - 1);
+    let y0 = (0..h).find(|&y| (0..w).any(|x| solid(x, y))).unwrap_or(0);
+    let y1 = (0..h).rev().find(|&y| (0..w).any(|x| solid(x, y))).unwrap_or(h - 1);
+    if x1 <= x0 || y1 <= y0 {
+        return out;
+    }
+    imageops::crop_imm(&out, x0, y0, x1 - x0 + 1, y1 - y0 + 1).to_image()
 }
 
 fn is_red(p: &image::Rgba<u8>) -> bool {
