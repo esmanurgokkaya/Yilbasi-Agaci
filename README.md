@@ -106,6 +106,3 @@ gönderiminde (ya da Actions sekmesinden elle) üç sistemi kendi sanal makinele
 `YilbasiAgaci` adlı çıktıda bütün zip'leri verir.
 
 Linux'ta ölçülen: program 17 MB, bellek ~90 MB, tek çekirdekte işlemci ~%4.
-
-`legacy-packages/` (git'e girmez): eski Windows ve Mac paketleri; yeni sürümler derlenip
-denenene kadar yedek olarak duruyor, sonra silinebilir.
